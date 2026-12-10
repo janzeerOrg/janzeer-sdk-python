@@ -1,0 +1,6 @@
+# Dependencies of this example only (not of the SDK).
+janzeer-sdk[ws]
+# SSD1306 OLED output (--display ssd1306); not needed for the terminal renderer.
+adafruit-circuitpython-ssd1306
+Adafruit-Blinka
+Pillow
