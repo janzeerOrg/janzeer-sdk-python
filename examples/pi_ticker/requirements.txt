@@ -1,0 +1,3 @@
+# Display backend for this example only (the terminal backend needs nothing).
+smbus2>=0.4
+luma.oled>=3.13
