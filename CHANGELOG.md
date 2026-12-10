@@ -3,6 +3,13 @@
 All notable changes to this package. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the package follows [Semantic Versioning](https://semver.org/).
 
+## 0.1.11 — 2026-12-10
+
+Verified against node **0.1.16** (API 1.1.0 / protocol 3.4.0). No behaviour change.
+
+- Type check: `mypy` 1.11, the lowest version the `dev` extra allows, reported `union-attr` in `JanzeerRpcWs.call`; newer versions did not. Fixed with a local variable; no runtime change. Found by an outside contributor (pull request #15).
+- Docs: the README describes the network as a permissionless Layer-1.
+
 ## 0.1.10 — 2026-12-06
 
 Verified against node **0.1.16** (API 1.1.0 / protocol 3.4.0). No library change.

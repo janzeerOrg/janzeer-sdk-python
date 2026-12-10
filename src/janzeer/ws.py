@@ -215,6 +215,7 @@ class JanzeerRpcWs(RpcMethods):
     async def call(self, method: str, params: Any = None, *, then: Callable[[Any], Any] | None = None, _hook: Callable[[Any], None] | None = None) -> Any:
         if self._ws is None:
             await self._open()
+        ws: Any = self._ws  # mypy 1.11 keeps the None narrowing across _open(); a local keeps the type honest
         id_ = next(self._ids)
         req: dict[str, Any] = {"jsonrpc": "2.0", "id": id_, "method": method}
         if params is not None:
@@ -224,7 +225,7 @@ class JanzeerRpcWs(RpcMethods):
         if _hook is not None:
             self._hooks[id_] = _hook
         try:
-            await self._ws.send(_json.dumps(req))
+            await ws.send(_json.dumps(req))
             out = await asyncio.wait_for(fut, self._timeout)
         except asyncio.TimeoutError as e:
             raise NetworkError(f"RPC {method} timed out after {self._timeout} s") from e
