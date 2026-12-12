@@ -1,0 +1,2 @@
+python-telegram-bot>=20.0
+janzeer-sdk[ws]>=0.5.0
