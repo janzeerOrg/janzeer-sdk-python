@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import time
-from typing import Any
+from typing import Any, cast
 
 from .constants import LIMITS
 from .errors import FinalityTimeoutError, NetworkError, RpcNotFoundError
@@ -55,7 +55,7 @@ def wait_for_finality(source: JanzeerClient | RpcMethods, hash: str, *, timeout:
                 time.sleep(1.0)
                 continue
             if last and last["status"] == "FINAL":
-                return last
+                return cast(dict[str, Any], last)
             time.sleep(poll)
             continue
         try:
@@ -66,7 +66,7 @@ def wait_for_finality(source: JanzeerClient | RpcMethods, hash: str, *, timeout:
             time.sleep(1.0)
             continue
         if last and last.get("status") == "FINAL":
-            return last
+            return cast(dict[str, Any], last)
     raise FinalityTimeoutError(hash, last)
 
 
@@ -85,7 +85,7 @@ async def await_finality(source: AsyncJanzeerClient | RpcMethods, hash: str, *, 
                 await asyncio.sleep(1.0)
                 continue
             if last and last["status"] == "FINAL":
-                return last
+                return cast(dict[str, Any], last)
             await asyncio.sleep(poll)
             continue
         try:
@@ -96,7 +96,7 @@ async def await_finality(source: AsyncJanzeerClient | RpcMethods, hash: str, *, 
             await asyncio.sleep(1.0)
             continue
         if last and last.get("status") == "FINAL":
-            return last
+            return cast(dict[str, Any], last)
     raise FinalityTimeoutError(hash, last)
 
 
