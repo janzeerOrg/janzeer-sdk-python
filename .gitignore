@@ -8,3 +8,6 @@ build/
 .ruff_cache/
 site/
 .env
+
+# ticker --frames output
+examples/pi_ticker/frames/
