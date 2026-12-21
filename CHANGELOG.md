@@ -3,6 +3,14 @@
 All notable changes to this package. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the package follows [Semantic Versioning](https://semver.org/).
 
+## 0.1.12 — 2026-12-21
+
+Verified against node **0.1.16** (API 1.1.0 / protocol 3.4.0).
+
+- **Fixed: `format_jnz` with a negative `decimals`.** A negative value cut digits from the end of the input, so `format_jnz("1.2", decimals=-1)` printed `1 JNZ` while `"1.20"` printed `1.2 JNZ`. It now raises `ValueError` (and `TypeError` for a value that is not an `int`); `decimals=0` still gives whole coins. Display only: no amount that is signed or sent was affected. Reported by an outside contributor (#21).
+- **Telegram bot example.** `examples/telegram_bot/` is a read-only bot on the asyncio JSON-RPC client: `/block`, `/balance <address>`, `/tx <hash>`, with a `systemd` unit in its README. By an outside contributor (#20).
+- Type check: clean with `mypy` 2.5 (the finality result's type is named). No runtime change.
+
 ## 0.1.11 — 2026-12-10
 
 Verified against node **0.1.16** (API 1.1.0 / protocol 3.4.0). No behaviour change.

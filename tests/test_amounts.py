@@ -53,3 +53,16 @@ def test_formatting():
     assert format_jnz("1.23456789", decimals=2) == "1.23 JNZ"       # truncates, never rounds
     assert format_jnz("5", trim=False, decimals=2, ticker=False) == "5.00"
     assert parse_jnz(" 1,234.5 jnz ") == "1234.5"
+
+
+@pytest.mark.parametrize("value", ["1.2", "1.20", "1.234", "1.23400000"])
+def test_format_precision_boundary(value):
+    # a negative precision used to slice from the END of the input, so "1.2" and "1.20" printed differently (#21)
+    for bad in (-1, -2, -8):
+        with pytest.raises(ValueError):
+            format_jnz(value, decimals=bad)
+    assert format_jnz(value, decimals=0) == "1 JNZ"
+    assert format_jnz(value, decimals=1) == "1.2 JNZ"
+    assert format_jnz("1.2", decimals=3) == format_jnz("1.20", decimals=3) == "1.2 JNZ"
+    with pytest.raises(TypeError):
+        format_jnz(value, decimals=True)

@@ -70,7 +70,14 @@ def from_scaled(scaled: int) -> str:
 
 
 def format_jnz(amount: AmountLike, *, decimals: int = DECIMALS, trim: bool = True, ticker: bool = True, group: bool = False) -> str:
-    """Human-readable amount: ``format_jnz("1.50000000")`` -> ``"1.5 JNZ"``. Truncates (never rounds) beyond ``decimals``."""
+    """Human-readable amount: ``format_jnz("1.50000000")`` -> ``"1.5 JNZ"``. Truncates (never rounds) beyond ``decimals``.
+
+    ``decimals`` is the number of fractional digits to keep, 0 or more; a negative value raises ``ValueError``.
+    """
+    if isinstance(decimals, bool) or not isinstance(decimals, int):
+        raise TypeError("decimals is an int")
+    if decimals < 0:
+        raise ValueError(f"decimals must be 0 or more, got {decimals}")
     s = normalize_amount(amount)
     neg = s.startswith("-")
     whole, _, frac = (s[1:] if neg else s).partition(".")
