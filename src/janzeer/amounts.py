@@ -82,6 +82,8 @@ def format_jnz(amount: AmountLike, *, decimals: int = DECIMALS, trim: bool = Tru
     neg = s.startswith("-")
     whole, _, frac = (s[1:] if neg else s).partition(".")
     frac = frac[:decimals]
+    if neg and not (whole + frac).strip("0"):
+        neg = False  # what is left after truncation is zero: "-0 JNZ" is not an amount anyone has
     frac = frac.rstrip("0") if trim else frac.ljust(decimals, "0")
     if group:
         whole = f"{int(whole):,}"

@@ -1,4 +1,6 @@
+import json
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
@@ -66,3 +68,31 @@ def test_format_precision_boundary(value):
     assert format_jnz("1.2", decimals=3) == format_jnz("1.20", decimals=3) == "1.2 JNZ"
     with pytest.raises(TypeError):
         format_jnz(value, decimals=True)
+
+
+# ---- shared conformance vectors: every SDK prints exactly these strings ----
+
+_FORMAT = json.loads((Path(__file__).parent / "vectors" / "amount-format-vectors.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("case", _FORMAT["format"], ids=lambda c: json.dumps({k: v for k, v in c.items() if k != "expected"}))
+def test_format_vectors(case):
+    options = {k: case[k] for k in ("decimals", "trim", "ticker", "group") if k in case}
+    assert format_jnz(case["amount"], **options) == case["expected"]
+
+
+@pytest.mark.parametrize("amount", _FORMAT["rejectedAmounts"])
+def test_format_vectors_rejected_amounts(amount):
+    with pytest.raises(ValueError):
+        format_jnz(amount)
+
+
+@pytest.mark.parametrize("decimals", _FORMAT["rejectedDecimals"])
+def test_format_vectors_rejected_decimals(decimals):
+    with pytest.raises(ValueError):
+        format_jnz("1.5", decimals=decimals)
+
+
+@pytest.mark.parametrize("case", _FORMAT["parse"], ids=lambda c: c["input"])
+def test_parse_vectors(case):
+    assert parse_jnz(case["input"]) == case["expected"]

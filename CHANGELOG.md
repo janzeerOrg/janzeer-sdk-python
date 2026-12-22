@@ -3,6 +3,13 @@
 All notable changes to this package. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the package follows [Semantic Versioning](https://semver.org/).
 
+## 0.1.13 — 2026-12-22
+
+Verified against node **0.1.16** (API 1.1.0 / protocol 3.4.0).
+
+- **Fixed: `format_jnz` printed `-0 JNZ`.** A negative amount that is zero after the cut (`format_jnz("-0.001", decimals=2)`, or `"-0"`) now prints `0 JNZ`. Amounts that are not zero keep their sign.
+- **Shared formatting vectors.** `amount-format-vectors.json` from the conformance repository is vendored and tested: 45 formatting cases, 12 inputs that must be rejected, 8 parsing cases. All five SDKs print the same strings.
+
 ## 0.1.12 — 2026-12-21
 
 Verified against node **0.1.16** (API 1.1.0 / protocol 3.4.0).
