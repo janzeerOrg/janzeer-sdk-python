@@ -3,6 +3,11 @@
 All notable changes to this package. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the package follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- **Fixed: a second dropped socket could start a second reconnect loop.** Both loops then re-issued every subscription on the next connect, duplicating them server-side and leaking the node's 16-subscriptions-per-socket slots. One reconnect loop runs at a time now, and `close()` cancels a pending retry instead of leaving it asleep for up to 30 s.
+- **Pi ticker example.** `examples/pi_ticker/` shows each new block (height, hash prefix, transaction count, seconds since the previous block) on the terminal or an SSD1306 I2C OLED, retries the initial connect, and comes with a `systemd` unit in its README (#13).
+
 ## 0.1.14 — 2026-12-23
 
 Verified against node **0.1.17** (API 1.1.0 / protocol 3.4.0). No library change.

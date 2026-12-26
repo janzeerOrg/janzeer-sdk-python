@@ -5,7 +5,7 @@ import json
 
 import websockets
 
-from janzeer import JanzeerRpcWs, RpcNotFoundError
+from janzeer import JanzeerRpcWs, NetworkError, RpcNotFoundError
 
 ADDR = "0x74d2bedc03ae5deb6fc63fbf7bb87e86f034b274"
 NOTIFY = {"jsonrpc": "2.0", "method": "janzeer_subscription", "params": {"subscription": "00112233aabbccdd", "kind": "addressActivity",
@@ -85,3 +85,31 @@ async def test_async_handlers_are_awaited():
     finally:
         server.close()
         await server.wait_closed()
+
+
+async def test_a_second_drop_does_not_start_a_second_reconnect_loop(monkeypatch):
+    ws = JanzeerRpcWs("ws://127.0.0.1:1", reconnect_delay=0.3)
+    opens = 0
+
+    async def refused():
+        nonlocal opens
+        opens += 1
+        raise NetworkError("refused")
+
+    monkeypatch.setattr(ws, "_open", refused)
+
+    class Dead:
+        def __aiter__(self):
+            return self
+
+        async def __anext__(self):
+            raise ConnectionError("drop")
+
+    for _ in range(2):                  # two drops back to back, before the first retry fires
+        ws._ws = Dead()
+        await ws._read(ws._ws)
+    await asyncio.sleep(0.6)            # one loop retries at 0.3 s (the next attempt would be at 0.9 s); two loops would have tried twice
+    assert opens == 1
+    await ws.close()
+    await asyncio.sleep(0.4)            # close() cancels the pending retry: nothing fires at 0.9 s
+    assert opens == 1
