@@ -1,0 +1,3 @@
+janzeer-sdk[ws]>=0.1.14
+# Display library for --display ssd1306 only; the terminal renderer needs just the SDK.
+luma.oled>=3.13

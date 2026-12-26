@@ -66,6 +66,7 @@ class JanzeerRpcWs(RpcMethods):
         self._closed = False
         self._open_lock = asyncio.Lock()
         self._resub_retry: asyncio.Task[None] | None = None
+        self._reconnect_task: asyncio.Task[None] | None = None
 
     @classmethod
     async def connect(cls, url: str, **options: Any) -> JanzeerRpcWs:
@@ -114,8 +115,10 @@ class JanzeerRpcWs(RpcMethods):
             self._fail_pending(NetworkError("socket closed"))
             will = self._reconnect and not self._closed
             self._emit({"type": "close", "will_reconnect": will})
-            if will:
-                asyncio.create_task(self._reconnect_loop())
+            if will and (self._reconnect_task is None or self._reconnect_task.done()):
+                # one loop at a time: a second drop while it runs must not spawn a second loop — both would
+                # re-issue every subscription on the next connect, duplicating them server-side
+                self._reconnect_task = asyncio.create_task(self._reconnect_loop())
 
     async def _reconnect_loop(self) -> None:
         delay = self._delay0
@@ -278,6 +281,8 @@ class JanzeerRpcWs(RpcMethods):
         self._closed = True
         if self._resub_retry is not None:
             self._resub_retry.cancel()
+        if self._reconnect_task is not None:
+            self._reconnect_task.cancel()
         self._subs.clear()
         ws, self._ws = self._ws, None
         if ws is not None:
